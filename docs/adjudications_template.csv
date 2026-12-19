@@ -1,0 +1,1 @@
+conversation_id,split,bot_version,end_reason,primary_intent,customer_language,evaluator_id,status,reason_codes,evidence_message_indices,evidence_tool_call_ids,adjudicator_id,adjudicated_at_utc,policy_version,rubric_version,rationale

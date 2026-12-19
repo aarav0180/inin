@@ -97,7 +97,7 @@ Build a reproducible, maintainable evaluation system for the ShopEase support ch
 - Added `.env.example`; provider keys are read from the ignored local `.env`. No live API calls are made by tests.
 - Step 5 verification: focused model-judge tests passed (7); complete suite passed (25); Ruff lint and format checks passed; offline CLI processed all 200 records. No live model request was made. Optional SDK installation could not complete because this environment could not reach the package index.
 
-### 6. Establish human calibration and drift monitoring
+### 6. Establish human calibration and drift monitoring — workflow implemented; human labels pending
 
 **Work**
 
@@ -111,6 +111,15 @@ Build a reproducible, maintainable evaluation system for the ShopEase support ch
 - Calibration results are reported only for judgments actually collected.
 - The method explains how disagreement is adjudicated and how evaluator changes are validated on holdout data.
 - A drift response identifies who reviews changes, what is paused, and how revised versions are released.
+
+**Implemented in this step**
+
+- Added a policy 3.2 annotation guide covering all ten catalog evaluators, the shared status contract, evidence references, independent review, disagreement adjudication, and holdout leakage controls.
+- Added an ID-only annotation sample copied from the frozen split manifest (31 calibration and 41 holdout conversations), plus blank independent-annotation and adjudication templates. The sample matches the locked dataset fingerprint; no customer text or labels are prefilled.
+- Added a calibration command that reports reviewer agreement, Cohen's kappa, confusion matrices, per-status precision/recall/F1, macro-F1, exact agreement with Wilson intervals, and descriptive subgroup metrics when labels exist.
+- Holdout metrics are excluded unless an explicit frozen evaluator/prompt version is provided. The tool emits no performance metrics for empty label inputs.
+- Step 6 verification: 8 focused tests and all 33 project tests passed; Ruff lint and format checks passed. The blank-template CLI run produced an explicit no-human-labels report; no empirical calibration score was reported.
+- **Pending:** two independent human reviews and adjudication. No human labels or measured agreement results have been fabricated; intent/language subgroup coverage can only be described after review.
 
 ### 7. Evaluate the 200 supplied conversations and verify root causes
 
@@ -200,7 +209,7 @@ AI chat exports should be stored in a clearly named submission location once exp
 - Step 2 (input audit, schema documentation, and reproducible split manifest) is complete.
 - Step 3 (ten policy-mapped evaluator specifications, shared result contract, and catalog contract tests) is complete.
 - Step 4 (strict JSONL loading, immutable normalization, tool trace linking, evaluator protocol/runner, denominator-aware aggregation, trace-integrity diagnostic, and CLI/output writing) is complete.
-- Steps 6–10 remain planned. Focused tests are run after each completed feature, with the full suite run again during final verification.
+- Step 6's annotation/calibration workflow is implemented, but human labels and measured calibration remain pending. Steps 7–10 remain planned. Focused tests are run after each completed feature, with the full suite run again during final verification.
 - After each completed step, the focused tests and reviewed changes are to be committed and pushed to `origin` under the user's standing instruction.
 - The deterministic CLI and tests need no Groq or OpenRouter API keys. Step 5's optional model judge is implemented; keys are configured locally, but a provider/model must be selected and `--model-judge` explicitly enabled before any model request. Do not send keys in chat.
 - Step 4 verification: 18 tests passed; Ruff lint and format checks passed. The CLI processed all 200 supplied conversations and emitted 200 trace diagnostic results (185 `PASS`, 12 `NOT_APPLICABLE`, 3 `INSUFFICIENT_EVIDENCE`). These are trace-integrity outcomes only, not policy evaluator scores.

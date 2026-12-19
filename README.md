@@ -4,9 +4,9 @@ This project evaluates ShopEase support chatbot conversations against the policy
 
 ## Current status
 
-Steps 1–4 are complete. Step 5 adds optional, free-model-only Groq/OpenRouter judging for language and tone. The ten policy evaluators are specified, but their deterministic business-policy scoring logic remains planned for later steps.
+Steps 1–5 are complete. Step 6 adds a policy-grounded human annotation workflow, locked sample, and calibration report tool. Independent human labels have not yet been collected, so no human-agreement or evaluator-calibration scores are claimed. The ten policy evaluators are specified, but their deterministic business-policy scoring logic remains planned for later steps.
 
-The current CLI runs the operational `trace_integrity` diagnostic only. On the supplied data it produced 185 complete traces, 12 conversations with no tool events (not applicable), and 3 incomplete tool traces. These are trace-quality outcomes, not chatbot policy-compliance or customer-quality scores.
+By default the CLI runs the operational `trace_integrity` diagnostic only. On the supplied data it produced 185 complete traces, 12 conversations with no tool events (not applicable), and 3 incomplete tool traces. These are trace-quality outcomes, not chatbot policy-compliance or customer-quality scores.
 
 ## Project files
 
@@ -19,6 +19,9 @@ The current CLI runs the operational `trace_integrity` diagnostic only. On the s
 - `docs/data_audit.md` — aggregate schema, event, cohort, and data-quality audit.
 - `docs/sampling_protocol.md` — frozen development/calibration/holdout protocol.
 - `docs/data_split_manifest.csv` — conversation IDs and assigned split for the supplied dataset fingerprint.
+- `docs/human_annotation_guide.md` — independent review rubric aligned with policy 3.2 and all ten evaluator scopes.
+- `docs/annotation_sample.csv` — ID-only list of the frozen 31-record calibration and 41-record holdout cohorts.
+- `docs/human_annotations_template.csv` and `docs/adjudications_template.csv` — blank human-labeling templates.
 - `docs/evaluator_catalog.md` — evaluator rationale, shared outcome contract, and interpretation notes.
 - `src/shopease_eval/evaluator_catalog.json` — versioned, machine-readable evaluator specifications.
 
@@ -88,6 +91,8 @@ ruff format --check .
 ```
 
 Tests mock provider calls; no live model request is needed to run them.
+
+After human reviewers complete independent annotations and adjudication, run `shopease-calibrate` to calculate human agreement and compare evaluator results. It reports calibration metrics only from submitted labels and excludes holdout by default; see [`docs/human_annotation_guide.md`](docs/human_annotation_guide.md).
 
 ## Privacy and evidence
 

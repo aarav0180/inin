@@ -1,0 +1,1 @@
+conversation_id,split,bot_version,end_reason,primary_intent,customer_language,evaluator_id,annotator_id,status,reason_codes,evidence_message_indices,evidence_tool_call_ids,confidence,policy_version,rubric_version,annotated_at_utc,notes

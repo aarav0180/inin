@@ -25,6 +25,7 @@ where = ["src"]
 
 [project.scripts]
 shopease-eval = "shopease_eval.cli:main"
+shopease-calibrate = "shopease_eval.calibration:main"
 
 [tool.setuptools.package-data]
 shopease_eval = ["evaluator_catalog.json"]
