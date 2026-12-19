@@ -7,11 +7,11 @@ Build a reproducible, maintainable evaluation system for the ShopEase support ch
 ## Constraints and working agreements
 
 - Follow `BRIEF.md`, `policy.md`, `rules.md`, and `tools.md` as the project requirements and source of truth.
-- Use Python and free local development tools. Groq is the only hosted model provider; use only models and quotas available on its Free Plan. Keep hosted model calls optional and configurable.
+- Use Python and free local development tools. Groq and OpenRouter are the hosted model providers; use only genuinely free models and quotas. Keep hosted model calls optional and configurable, with deterministic offline checks available.
 - Use deterministic checks for facts available in conversation and tool records. Use an LLM judge only where language understanding is needed.
 - Do not represent unverified or unmeasured results as findings. Distinguish pass, fail, not applicable, insufficient evidence, and evaluator error.
 - Add focused tests in `tests/` as each feature is implemented. Keep fixtures synthetic or minimized.
-- Preserve the supplied data. Keep API keys out of source control. After each completed step, run its focused tests, inspect the changes, then commit and push to the configured GitHub remote as the user has authorized. Exclude credentials, unnecessary generated output, and unrelated files.
+- Preserve the supplied data. Keep API keys out of source control. Send only the minimum conversation text needed for an optional model judgment. After each completed step, run its focused tests, inspect the changes, then commit and push to the configured GitHub remote as the user has authorized. Exclude credentials, unnecessary generated output, and unrelated files.
 - Keep the final report to two pages maximum and include the complete AI chat exports as a separate deliverable.
 
 ## Implementation sequence
@@ -51,7 +51,7 @@ Build a reproducible, maintainable evaluation system for the ShopEase support ch
 - Define up to 10 evaluators, each mapped to the relevant ShopEase policy section and business risk.
 - For each evaluator, specify applicability, inputs, decision logic, output schema, evidence requirements, and known limitations.
 - Cover the highest-risk areas: customer verification, tool-grounded facts, cancellation, returns/refunds, damaged or wrong items, exchanges, late-delivery credit, escalation/payment issues, prohibited requests, and language/tone.
-- Keep exact tool and policy checks deterministic where possible; reserve Groq judgments for subjective language quality or ambiguous intent.
+- Keep exact tool and policy checks deterministic where possible; reserve model judgments through Groq or OpenRouter for subjective language quality or ambiguous intent.
 
 **Completion checks**
 
@@ -74,14 +74,14 @@ Build a reproducible, maintainable evaluation system for the ShopEase support ch
 - A new input file can be evaluated without access to the supplied 200 conversations.
 - Failures and unsupported cases are visible; they are never converted into passing scores.
 
-### 5. Add the optional Groq model judge
+### 5. Add optional model-judge adapters
 
 **Work**
 
-- Add an opt-in Groq integration using an environment variable for `GROQ_API_KEY` and a configurable model ID.
-- At run time, confirm the selected model is available under the account's Free Plan; do not assume a model ID or quota stays available.
+- Add opt-in Groq and OpenRouter integrations using `GROQ_API_KEY` and `OPENROUTER_API_KEY` environment variables and configurable provider/model IDs.
+- At run time, confirm the selected model is available at no charge under the selected provider's free offering; do not assume a model ID or quota stays available.
 - Use a versioned prompt and strict structured output validation. Cache completed judgments and support resumable runs.
-- Handle rate limits, unavailable models, malformed outputs, and API failures as explicit errors. Respect free-tier quotas and avoid paid billing.
+- Handle rate limits, unavailable models, malformed outputs, and API failures as explicit errors. Respect free-tier quotas, prohibit paid fallbacks, and avoid paid billing/credit purchases.
 
 **Completion checks**
 
@@ -119,11 +119,11 @@ Build a reproducible, maintainable evaluation system for the ShopEase support ch
 - Rates are compared only across comparable cohorts, including bot versions where relevant.
 - Findings do not overstate causality beyond what conversation logs support.
 
-### 8. Compare available Groq models and select a production candidate
+### 8. Compare free Groq and OpenRouter models and select a production candidate
 
 **Work**
 
-- Identify models currently available on the Free Plan and record the model IDs and quota information shown in the Groq Console at evaluation time.
+- Identify individual free models currently available from both providers and record exact model IDs and the quota information shown in each account at evaluation time.
 - Run the same prompts and held-out sample against each available candidate, using identical inputs and evaluator versions.
 - Compare agreement with human labels, safety-critical error rates, consistency, latency, failure rate, and free-tier feasibility.
 - Recommend a production candidate only when results support the choice; otherwise state what additional evidence is needed.
@@ -131,7 +131,7 @@ Build a reproducible, maintainable evaluation system for the ShopEase support ch
 **Completion checks**
 
 - Cross-model results include paired sample sizes and model/prompt versions.
-- No paid model or paid Groq tier is used.
+- No paid model, paid tier, purchased credits, or paid fallback is used.
 - Model availability or quota constraints are clearly reported if they prevent a complete comparison.
 
 ### 9. Document operation and maintenance
@@ -191,5 +191,8 @@ AI chat exports should be stored in a clearly named submission location once exp
 - Step 1 (project metadata, dependency groups, ignore rules, package skeleton, and CLI contract documentation) is complete.
 - Step 2 (input audit, schema documentation, and reproducible split manifest) is complete.
 - Step 3 (ten policy-mapped evaluator specifications, shared result contract, and catalog contract tests) is complete.
-- Steps 4–10 remain planned. Focused tests are now run after each completed feature, with the full suite run again during final verification.
+- Step 4 (strict JSONL loading, immutable normalization, tool trace linking, evaluator protocol/runner, denominator-aware aggregation, trace-integrity diagnostic, and CLI/output writing) is complete.
+- Steps 5–10 remain planned. Focused tests are run after each completed feature, with the full suite run again during final verification.
 - After each completed step, the focused tests and reviewed changes are to be committed and pushed to `origin` under the user's standing instruction.
+- The Step 4 CLI and deterministic pipeline need no Groq or OpenRouter API keys. Add provider keys locally when Step 5's optional model-judge integration is implemented; do not send keys in chat.
+- Step 4 verification: 18 tests passed; Ruff lint and format checks passed. The CLI processed all 200 supplied conversations and emitted 200 trace diagnostic results (185 `PASS`, 12 `NOT_APPLICABLE`, 3 `INSUFFICIENT_EVIDENCE`). These are trace-integrity outcomes only, not policy evaluator scores.

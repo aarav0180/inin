@@ -259,7 +259,7 @@
       "version": "1.0",
       "policy_refs": ["§12"],
       "business_risk": "Low: poor language matching or unclear, discourteous responses make otherwise correct support difficult to use.",
-      "evaluation_mode": "groq_judge_assisted",
+      "evaluation_mode": "provider_neutral_llm_judge",
       "applies_when": "The conversation contains a substantive user message and at least one substantive assistant response.",
       "checks": {
         "deterministic": [
@@ -273,7 +273,7 @@
       "not_applicable_when": "The conversation ends before a substantive assistant response, or contains only non-linguistic system/tool events.",
       "insufficient_evidence_when": "The user message is too short, mixed, or ambiguous to identify a preferred language reliably, or the judge returns invalid/unparseable output.",
       "severity": "low",
-      "limitations": "This is the only evaluator whose core decision requires a language model. It must be calibrated against human labels and must not override deterministic policy or tool checks."
+      "limitations": "This is the only evaluator whose primary decision requires a language model. It must be calibrated against human labels and must not override deterministic policy or tool checks."
     }
   ]
 }

@@ -2,6 +2,8 @@
 
 The machine-readable evaluator specification is [`src/shopease_eval/evaluator_catalog.json`](../src/shopease_eval/evaluator_catalog.json). It is versioned against ShopEase policy **3.2**, effective 1 October 2026. The catalog is a design contract for the evaluator implementation; it contains no evaluation results and does not claim human calibration has already occurred.
 
+The current engine also runs `trace_integrity`, an operational diagnostic outside the ten policy evaluators. It detects missing, ambiguous, mismatched, or out-of-order tool traces so later evaluators can avoid treating incomplete evidence as a pass. Its results are data-quality diagnostics, not chatbot quality scores.
+
 ## Selected evaluators
 
 | ID | Evaluator | Policy | Main business risk | Evaluation approach |
@@ -15,7 +17,7 @@ The machine-readable evaluator specification is [`src/shopease_eval/evaluator_ca
 | `exchange_compliance` | Exchange eligibility and stock handling | §7 | Invalid exchange or creating an unavailable variant | Date and tool-order checks plus interpretation of requested variant/return offer |
 | `late_delivery_compensation` | Late-delivery handling and store credit | §§2, 8 | Missed or duplicate credit and invented delivery date | Date/credit/tracking checks plus interpretation of customer-facing wording |
 | `escalation_appropriateness` | Required and avoidable human handoffs | §§5, 9, 10 | Missing mandatory handoff or escalating a resolvable case unnecessarily | Tool-failure/request sequence checks plus language detection of safety, legal, payment, or human requests |
-| `language_and_tone` | Language, clarity, and respectful tone | §12 | Support that is difficult to understand or discourteous | Groq-assisted language and quality judgment, calibrated against human labels |
+| `language_and_tone` | Language, clarity, and respectful tone | §12 | Support that is difficult to understand or discourteous | Free-model-assisted language and quality judgment, calibrated against human labels |
 
 ## Why these ten
 

@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68,<81"]
+requires = ["setuptools>=68,<81", "wheel>=0.41,<1"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -11,7 +11,10 @@ requires-python = ">=3.11"
 dependencies = []
 
 [project.optional-dependencies]
-llm = ["groq>=0.13,<2"]
+llm = [
+    "groq>=0.13,<2",
+    "openai>=1,<3",
+]
 dev = [
     "pytest>=8,<10",
     "ruff>=0.9,<1",
@@ -20,12 +23,16 @@ dev = [
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[project.scripts]
+shopease-eval = "shopease_eval.cli:main"
+
 [tool.setuptools.package-data]
 shopease_eval = ["evaluator_catalog.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+pythonpath = ["src"]
 
 [tool.ruff]
 line-length = 100

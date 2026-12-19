@@ -1,10 +1,12 @@
 # ShopEase Chatbot Evaluator
 
-This project evaluates ShopEase support chatbot conversations against the policy in [`policy.md`](policy.md). It is being implemented in the stages listed in [`goals.md`](goals.md). The intended evaluators will be policy-grounded and evidence-producing: deterministic checks will cover facts available in messages and tool events, with Groq Free Plan judgments reserved for language qualities that need model interpretation.
+This project evaluates ShopEase support chatbot conversations against the policy in [`policy.md`](policy.md). It is being implemented in the stages listed in [`goals.md`](goals.md). Evaluators are policy-grounded and evidence-producing: deterministic checks cover facts available in messages and tool events, with optional Groq or OpenRouter free-model judgments reserved for language qualities that need interpretation.
 
 ## Current status
 
-Steps 1–3 are complete. The policy-mapped evaluator catalog is specified; the evaluation engine and command-line runner are planned for later steps and are not available yet.
+Steps 1–4 are complete. The offline pipeline, evaluator interface, aggregation, and command-line runner are available. The ten policy evaluators are specified, but their business-policy scoring logic and hosted model adapters are planned for later steps.
+
+The current CLI runs the operational `trace_integrity` diagnostic only. On the supplied data it produced 185 complete traces, 12 conversations with no tool events (not applicable), and 3 incomplete tool traces. These are trace-quality outcomes, not chatbot policy-compliance or customer-quality scores.
 
 ## Project files
 
@@ -24,7 +26,7 @@ Steps 1–3 are complete. The policy-mapped evaluator catalog is specified; the 
 
 - Python 3.11 or later.
 - The core evaluator is intended to use the Python standard library and run offline.
-- Groq model evaluation is optional and requires an account/API key on the Free Plan.
+- Model evaluation is optional and requires a Groq and/or OpenRouter API key for the provider being used. Only free models will be used.
 
 Create and activate a virtual environment:
 
@@ -40,7 +42,7 @@ Install the project and local development tools:
 python -m pip install -e ".[dev]"
 ```
 
-Install the optional Groq integration only when needed:
+Install the optional provider SDKs only when you are ready for model-based evaluation:
 
 ```powershell
 python -m pip install -e ".[llm]"
@@ -63,15 +65,15 @@ The runner will not modify the input file. The output directory will be created 
 - `results.jsonl` — per-conversation, per-evaluator outcomes with evaluator version, status, concise evidence, and explicit errors where applicable.
 - `summary.json` — aggregate counts and rates with denominators and exclusions.
 
-The CLI and these outputs will be implemented in a later project step. Generated run output is ignored by Git under `/outputs/`.
+The current CLI runs a trace-integrity diagnostic. Later steps will register the ten policy evaluators with the same runner. Generated run output is ignored by Git under `/outputs/`.
 
-## Groq and credentials
+## Model providers and credentials
 
-Groq calls will be opt-in. Set `GROQ_API_KEY` in the local environment; never commit it or include it in logs. Select a model that the account's Free Plan currently exposes and set the model ID through configuration or a CLI option. Free-tier quotas and model availability can change; see [`tools.md`](tools.md) and verify the current limits in the Groq Console before a model run. Deterministic evaluators, aggregation, and tests will have an offline path.
+Step 4 (the offline evaluator pipeline) does not need either API key. Add `GROQ_API_KEY` and/or `OPENROUTER_API_KEY` locally when we begin Step 5 and implement optional model judgments; no key is needed to develop or run deterministic checks. Never send keys in chat or commit them. Use free model IDs only, and verify current model availability and quotas in each provider's console. OpenRouter's `openrouter/free` router changes its selected model, so use pinned `:free` model IDs for reproducible comparisons. See [`tools.md`](tools.md) for current provider constraints. The deterministic pipeline and tests work offline.
 
 ## Tests and code checks
 
-Tests will be added in `tests/` as the implementation is built and run together at the final verification step, as requested. The intended final checks are:
+Tests are added and run after each completed feature, then the full suite is run again at final verification. The intended checks are:
 
 ```powershell
 pytest
@@ -79,8 +81,8 @@ ruff check .
 ruff format --check .
 ```
 
-These checks are documented for the completed project; they have not been run during Step 1.
+The focused suite currently has 18 passing tests. Ruff lint and format checks also pass for the current implementation.
 
 ## Privacy and evidence
 
-The supplied conversations are synthetic but include order/customer-shaped fields. Keep generated reports focused on conversation IDs, evaluator reason codes, and minimized evidence. Do not send conversation data to Groq unless the optional model evaluator requires that specific text.
+The supplied conversations are synthetic but include order/customer-shaped fields. Keep generated reports focused on conversation IDs, evaluator reason codes, and minimized evidence. When a user-authorized optional model judgment requires conversation text, send only the minimum text needed to Groq or OpenRouter.

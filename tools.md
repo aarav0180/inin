@@ -1,6 +1,6 @@
 # Project Tools and Frameworks
 
-This project will use free and open-source local development tools. Groq will be the only hosted model provider, and model calls must stay within models and quotas available on Groq's Free Plan. Do not enable paid billing or route calls to another paid provider.
+This project will use free and open-source local development tools. Groq and OpenRouter are the only hosted model providers planned. Hosted inference must use models that are genuinely available at no charge on the provider's free offering. Do not buy credits, enable paid billing, use paid model IDs, or configure paid fallbacks.
 
 > Groq's model catalog and free-tier quotas can change. Check the current model availability and limits in the Groq Console before each evaluation run. The model IDs below are configurable examples, not a promise that every account will have access to them.
 
@@ -10,23 +10,25 @@ This project will use free and open-source local development tools. Groq will be
 |---|---|---|
 | Python 3.11+ | Implementation language | Evaluator logic, data processing, analysis, and command-line runner. |
 | Python standard library | Core utilities | JSONL parsing one line at a time with `json`, `argparse` CLI, `csv`/`statistics` reporting, dates, logging, and configuration from environment variables. Avoid extra dependencies where the standard library is sufficient. |
-| pytest | Automated tests | Unit and regression tests in `tests/`; use local synthetic fixtures and mock Groq calls. |
+| pytest | Automated tests | Unit and regression tests in `tests/`; use local synthetic fixtures and mock all provider calls. |
 | Ruff | Formatting and linting | Consistent formatting, common error checks, and import cleanup. Run locally; do not require a paid hosted quality service. |
 | Groq Cloud Free Plan + official `groq` Python SDK | Optional model-based evaluation | Use only for judgment tasks that need language understanding, such as tone or multilingual response quality. Keep exact policy/tool checks deterministic in Python where possible. |
+| OpenRouter Free offering + official OpenAI Python SDK | Optional model-based evaluation and comparison | Use pinned `:free` model variants for reproducible comparisons, or `openrouter/free` for exploratory routing. The router may choose a different model per request, so capture the actual returned model. |
 | Git | Version control | Track code, evaluator changes, and documentation. Do not commit API keys or unnecessary conversation data. |
 | Visual Studio Code (optional) | Local editor | Free editor for Python, Markdown, and Git work. Any editor may be used. |
 | Markdown | Documentation and report source | `README.md`, this file, evaluator documentation, and the final report. |
 
 No web application framework, database, paid analytics platform, or agent orchestration framework is planned. The assignment needs a reproducible batch evaluator, so these would add setup without improving the required deliverables.
 
-## Groq model use
+## Hosted model use: Groq and OpenRouter
 
-- Use Groq's Free Plan for all hosted LLM evaluation. Keep `GROQ_API_KEY` in an environment variable; never put it in source files, notebooks, logs, or exports.
-- Configure the model ID through an environment variable or CLI option rather than hard-coding it. Candidate model IDs currently listed in Groq documentation include `openai/gpt-oss-20b` and `openai/gpt-oss-120b`; use only IDs that the account's Free Plan currently exposes.
-- For model comparison, run the same held-out conversations and prompts through each available free model. Save model ID, prompt/evaluator version, timestamp, and result metadata so scores can be reproduced.
+- Use only models exposed at no charge by Groq Free Plan or OpenRouter's free-model offering. Keep `GROQ_API_KEY` and `OPENROUTER_API_KEY` in local environment variables; never put them in source files, notebooks, logs, or exports.
+- Configure provider and model ID through environment variables or CLI options rather than hard-coding them. Groq model availability and free quotas must be checked in the account Console before each run. OpenRouter's free model catalog changes; currently free variants use a `:free` suffix. Check its current catalog before a run.
+- Pin an individual free model ID for repeatable comparisons. `openrouter/free` routes requests among compatible free models; use it only for exploratory runs and capture the actual model returned for each request.
+- For model comparison, run the same held-out conversations and prompts through each available free model. Save provider, exact model ID, prompt/evaluator version, timestamp, and result metadata so scores can be reproduced.
 - First run and validate deterministic evaluators without any API calls. Make model-based evaluation opt-in and cache completed judgments locally so reruns do not spend free quota.
-- Treat a rate limit, unavailable model, malformed response, or API error as an explicit evaluator error; never convert it to a pass. Retry only when appropriate and respect Groq's `Retry-After`/rate-limit response information.
-- Free access has request/token limits, and available models can change. Batch conservatively, record the limits shown in the account at run time, and make partial runs resumable. If an experiment cannot fit the free quota, reduce the sample or report the constraint; do not switch to paid usage.
+- Treat a rate limit, unavailable model, malformed response, or API error as an explicit evaluator error; never convert it to a pass. Retry only when appropriate and respect provider rate-limit headers.
+- OpenRouter documentation checked on 19 December 2026 lists 20 requests per minute and 50 free-model requests per day for accounts that have not bought credits; failed attempts count toward the daily cap. Do not buy credits to raise the limit. Groq's exact limits are account/model-specific. Check current account quotas, batch conservatively, and make partial runs resumable. If an experiment cannot fit the free quota, reduce the sample or report the constraint; do not switch to paid usage.
 - Do not send more conversation content than the evaluator needs. Keep an option to run the deterministic evaluator suite offline.
 
 Official Groq references:
@@ -35,21 +37,27 @@ Official Groq references:
 - [Groq rate limits](https://console.groq.com/docs/rate-limits)
 - [Groq Python quickstart](https://console.groq.com/docs/quickstart)
 - [Groq billing FAQ](https://console.groq.com/docs/billing-faqs)
+- [OpenRouter free models and limits](https://openrouter.ai/collections/free-models)
+- [OpenRouter free models router](https://openrouter.ai/docs/cookbook/get-started/free-models-router-playground)
+- [OpenRouter pricing and free-plan limits](https://openrouter.ai/pricing)
 
 ## Dependency policy
 
 Keep runtime dependencies minimal. Initial dependencies should be limited to:
 
 - `groq` — only for optional Groq API calls.
+- `openai` — only for optional OpenRouter API calls, using its OpenAI-compatible API.
 - `pytest` — development and automated tests.
 - `ruff` — development linting and formatting.
+
+The Python build backend uses the free `setuptools` and `wheel` packages. They are build-time requirements declared in `pyproject.toml`, not runtime evaluator dependencies.
 
 Pin tested versions in a dependency file before delivery. Avoid adding libraries such as pandas, LangChain, or an ORM unless a concrete requirement emerges and the project documents why the added dependency is needed. The analysis and reporting for 200 conversations should be manageable with the Python standard library.
 
 ## Free-use and reproducibility rules
 
 - Use local, free software for coding, tests, analysis, charts, and report creation.
-- Do not enter payment details or upgrade a service plan for this assignment. Groq's free limits are usage-capped and are subject to change; the account Console is authoritative for current quotas.
+- Do not enter payment details, buy OpenRouter credits, or upgrade a service plan for this assignment. Provider free limits and model availability are usage-capped and can change; each account Console is authoritative for current quotas.
 - Keep a `.env.example` with variable names and safe placeholders only, if environment setup needs documenting. Do not commit a real `.env` file or API key.
 - Record each model ID and relevant configuration in evaluation output. Fix random seeds for any sampling and preserve the sampled conversation IDs.
 - Provide a no-network execution path for deterministic checks, tests, and report aggregation.
