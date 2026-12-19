@@ -159,6 +159,12 @@ Build a reproducible, maintainable evaluation system for the ShopEase support ch
 - No paid model, paid tier, purchased credits, or paid fallback is used.
 - Model availability or quota constraints are clearly reported if they prevent a complete comparison.
 
+**Exploratory run completed; quality comparison and selection pending**
+
+- The first 40 IDs from the locked 41-record holdout were run through both providers using prompt `language_and_tone.v1`; the ID-only list is [`docs/model_comparison_sample.csv`](docs/model_comparison_sample.csv). Provider calls used only minimized/PII-redacted user and assistant message text after explicit user authorization.
+- Groq `openai/gpt-oss-20b`: 10 schema-valid results and 30 `model_rate_limited` errors. OpenRouter `nvidia/nemotron-3.5-lightning:free`: 40 `invalid_model_output` errors. A first OpenRouter candidate returned 429 on a synthetic probe and was not included in the dataset comparison.
+- The resulting comparison is operationally inconclusive: zero paired valid judgments, no human labels, no accuracy/agreement metrics, and no model selected. See [`reports/step8_model_comparison.md`](reports/step8_model_comparison.md). Do not claim model performance from this partial run.
+
 ### 9. Document operation and maintenance
 
 **Work**
@@ -171,6 +177,11 @@ Build a reproducible, maintainable evaluation system for the ShopEase support ch
 
 - A reviewer can reproduce the documented workflow from a clean checkout using free tools.
 - Version changes update affected code, tests, prompts, and documentation together.
+
+**Implemented**
+
+- Added [`docs/operations.md`](docs/operations.md) with installation, offline/model runbooks, quotas, cache behavior, output contracts, calibration/holdout rules, troubleshooting, and maintenance checks.
+- Updated README, tools, evaluator documentation, and current status to match the actual CLI defaults and Step 8 operational outcome.
 
 ### 10. Produce final submission materials
 
@@ -186,6 +197,12 @@ Build a reproducible, maintainable evaluation system for the ShopEase support ch
 - The report is no longer than two pages.
 - AI chat exports are complete, authentic, and separate from the report.
 - Final review checks for secrets, unnecessary sensitive data, missing instructions, and unsupported claims.
+
+**Report prepared; chat export and validation items pending**
+
+- Added [`reports/final_report.md`](reports/final_report.md) as the concise assignment report and [`reports/step8_model_comparison.md`](reports/step8_model_comparison.md) as its detailed model-run support.
+- The report does not claim calibrated root causes or model accuracy. Independent human labels/adjudication remain needed.
+- Complete authentic AI chat exports were not available from the local workspace tools and are not fabricated or replaced with summaries. Export them from the chat application before submission.
 
 ## Planned repository layout
 
@@ -212,13 +229,16 @@ AI chat exports should be stored in a clearly named submission location once exp
 
 - Assignment inputs, `rules.md`, and `tools.md` are present at the repository root.
 - Local Git is initialized on `main` and `origin` points to `https://github.com/aarav0180/inin.git`.
-- The remote repository was confirmed empty when connected. No commit or push has been made.
+- The repository is connected to `origin`; Step 7 was pushed at commit `f822b85`.
 - Step 1 (project metadata, dependency groups, ignore rules, package skeleton, and CLI contract documentation) is complete.
 - Step 2 (input audit, schema documentation, and reproducible split manifest) is complete.
 - Step 3 (ten policy-mapped evaluator specifications, shared result contract, and catalog contract tests) is complete.
 - Step 4 (strict JSONL loading, immutable normalization, tool trace linking, evaluator protocol/runner, denominator-aware aggregation, trace-integrity diagnostic, and CLI/output writing) is complete.
-- Step 6's annotation/calibration workflow is implemented, but human labels and measured calibration remain pending. Step 7 has a preliminary v0.1 deterministic evaluation and candidate findings; independent validation, model-based language/tone evaluation, and final root-cause rates remain outstanding. Steps 8–10 remain planned. Focused tests are run after each completed feature, with the full suite run again during final verification.
+- Step 6's annotation/calibration workflow is implemented, but human labels and measured calibration remain pending. Step 7 has a preliminary v0.1 deterministic evaluation and candidate findings. Step 8 has an inconclusive exploratory model trial; no model is selected. Step 9 documentation and a Step 10 report are prepared, but calibration and authentic AI chat exports remain outstanding. Focused tests are run after each completed feature, with the full suite run again during final verification.
 - After each completed step, the focused tests and reviewed changes are to be committed and pushed to `origin` under the user's standing instruction.
 - The deterministic CLI and tests need no Groq or OpenRouter API keys. Step 5's optional model judge is implemented; keys are configured locally, but a provider/model must be selected and `--model-judge` explicitly enabled before any model request. Do not send keys in chat.
 - Step 4 verification: 18 tests passed; Ruff lint and format checks passed. The CLI processed all 200 supplied conversations and emitted 200 trace diagnostic results (185 `PASS`, 12 `NOT_APPLICABLE`, 3 `INSUFFICIENT_EVIDENCE`). These are trace-integrity outcomes only, not policy evaluator scores.
 - Step 7 verification: 46 tests passed; Ruff lint and format checks passed; `git diff --check` passed. The CLI processed all 200 supplied conversations with ten evaluators (2,000 rows) and zero evaluator errors. Policy findings remain provisional pending independent human calibration.
+- Step 8 verification: paired runs attempted on 40 locked holdout records. Groq returned 10 valid judgments/30 rate-limit errors; OpenRouter returned 40 invalid-model-output errors. No quality comparison is possible without valid paired outputs and human labels.
+- Step 9 verification: operations runbook and README updated. Step 10 report files prepared; authentic chat export and human calibration remain required submission items.
+- Final verification for the Step 8–10 documentation/sample feature: 47 tests passed; the focused holdout-manifest regression passed; Ruff lint and format checks passed; `git diff --check` passed.

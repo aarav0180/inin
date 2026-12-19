@@ -32,6 +32,12 @@ No web application framework, database, paid analytics platform, or agent orches
 - OpenRouter documentation checked on 19 December 2026 lists 20 requests per minute and 50 free-model requests per day for accounts that have not bought credits; failed attempts count toward the daily cap. Do not buy credits to raise the limit. Groq's exact limits are account/model-specific. Check current account quotas, batch conservatively, and make partial runs resumable. If an experiment cannot fit the free quota, reduce the sample or report the constraint; do not switch to paid usage.
 - Do not send more conversation content than the evaluator needs. Keep an option to run the deterministic evaluator suite offline.
 
+## Step 8 provider trial (19 December 2026)
+
+Both local keys were present and the inference endpoints were exercised without printing credential values. Groq `openai/gpt-oss-20b` returned a usable response to a tiny synthetic prompt. OpenRouter authenticated and `nvidia/nemotron-3.5-lightning:free` returned a synthetic structured response at the evaluator's 400-token output cap. A different free candidate (`z-ai/glm-5.3:free`) returned HTTP 429 during its synthetic probe.
+
+On the 40-record authorized holdout trial, Groq returned 10 schema-valid judgments and 30 rate-limit errors; OpenRouter returned 40 outputs rejected by the strict evaluator schema. These results do not support a model-quality comparison or production choice. The failures are recorded in [`reports/step8_model_comparison.md`](reports/step8_model_comparison.md). The trial used free variants only and no paid fallback. Free catalog membership and quotas change; recheck the provider dashboards before any new request.
+
 Official Groq references:
 
 - [Groq supported models](https://console.groq.com/docs/models)

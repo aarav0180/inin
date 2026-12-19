@@ -1,5 +1,6 @@
 """Regression checks for the reproducible preliminary Step 7 trace analysis."""
 
+import csv
 import json
 from hashlib import sha256
 from pathlib import Path
@@ -43,3 +44,23 @@ def test_step7_report_counts_match_full_dataset_trace_run(tmp_path):
     assert all(item["reason_codes"] == ["tool_call_without_result"] for item in incomplete.values())
     assert all(item["evidence_refs"][0]["message_index"] == 3 for item in incomplete.values())
     assert not any(item["status"] == "ERROR" for item in results)
+
+
+def test_step8_comparison_sample_is_first_40_locked_holdout_ids():
+    with (ROOT / "docs" / "annotation_sample.csv").open(encoding="utf-8", newline="") as stream:
+        frozen_rows = list(csv.DictReader(stream))
+    with (ROOT / "docs" / "model_comparison_sample.csv").open(
+        encoding="utf-8", newline=""
+    ) as stream:
+        comparison_rows = list(csv.DictReader(stream))
+
+    expected = [row for row in frozen_rows if row["split"] == "holdout"][:40]
+    assert len(comparison_rows) == 40
+    assert len({row["conversation_id"] for row in comparison_rows}) == 40
+    assert [row["conversation_id"] for row in comparison_rows] == [
+        row["conversation_id"] for row in expected
+    ]
+    assert [int(row["sample_order"]) for row in comparison_rows] == list(range(1, 41))
+    assert {row["dataset_sha256"] for row in comparison_rows} == {
+        "228b175112cff21de695c985822bafd6d1d7243caf86932226601916f75d7bad"
+    }
