@@ -19,9 +19,10 @@ def test_cli_writes_trace_results_and_summary_without_changing_input(tmp_path) -
     assert exit_code == 0
     result_lines = (output_dir / "results.jsonl").read_text(encoding="utf-8").splitlines()
     summary = json.loads((output_dir / "summary.json").read_text(encoding="utf-8"))
-    assert len(result_lines) == 1
+    assert len(result_lines) == 10
     assert json.loads(result_lines[0])["evaluator_id"] == "trace_integrity"
     assert summary["conversation_count"] == 1
+    assert summary["evaluator_count"] == 10
     assert sha256(source.read_bytes()).hexdigest() == before_digest
 
 

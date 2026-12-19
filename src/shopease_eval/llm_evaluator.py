@@ -8,7 +8,7 @@ from .models import Conversation, EvaluationResult, EvaluationStatus
 
 class LanguageAndToneEvaluator:
     evaluator_id = "language_and_tone"
-    version = "1.0"
+    version = "0.1"
     severity = "low"
 
     def __init__(self, judge: ModelJudge) -> None:

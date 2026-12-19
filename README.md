@@ -4,9 +4,9 @@ This project evaluates ShopEase support chatbot conversations against the policy
 
 ## Current status
 
-Steps 1–5 are complete. Step 6 adds a policy-grounded human annotation workflow, locked sample, and calibration report tool. Independent human labels have not yet been collected, so no human-agreement or evaluator-calibration scores are claimed. The ten policy evaluators are specified, but their deterministic business-policy scoring logic remains planned for later steps.
+Steps 1–5 are complete. Step 6 adds a policy-grounded human annotation workflow, locked sample, and calibration report tool. Step 7 adds nine provisional deterministic policy evaluators plus a preliminary evaluation of all 200 conversations. Human labels have not been collected, so the reported policy flags are candidate findings, not calibrated root-cause rates. Language/tone model judging was not run.
 
-By default the CLI runs the operational `trace_integrity` diagnostic only. On the supplied data it produced 185 complete traces, 12 conversations with no tool events (not applicable), and 3 incomplete tool traces. These are trace-quality outcomes, not chatbot policy-compliance or customer-quality scores.
+By default the CLI runs `trace_integrity` plus nine deterministic v0.1 policy evaluators. On the supplied data it produced 2,000 evaluator rows across 200 conversations with no evaluator errors. The trace diagnostic found 185 complete traces, 12 conversations with no tool events (not applicable), and 3 incomplete tool traces. Policy outcomes are preliminary candidate signals pending human calibration; trace-quality outcomes are not chatbot quality scores. The language/tone model judge is opt-in via `--model-judge`.
 
 ## Project files
 
@@ -22,6 +22,7 @@ By default the CLI runs the operational `trace_integrity` diagnostic only. On th
 - `docs/human_annotation_guide.md` — independent review rubric aligned with policy 3.2 and all ten evaluator scopes.
 - `docs/annotation_sample.csv` — ID-only list of the frozen 31-record calibration and 41-record holdout cohorts.
 - `docs/human_annotations_template.csv` and `docs/adjudications_template.csv` — blank human-labeling templates.
+- `reports/step7_policy_evaluation.md` — preliminary policy and trace analysis with evidence-linked candidate findings and explicit calibration limits.
 - `docs/evaluator_catalog.md` — evaluator rationale, shared outcome contract, and interpretation notes.
 - `src/shopease_eval/evaluator_catalog.json` — versioned, machine-readable evaluator specifications.
 

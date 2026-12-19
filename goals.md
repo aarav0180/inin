@@ -121,7 +121,7 @@ Build a reproducible, maintainable evaluation system for the ShopEase support ch
 - Step 6 verification: 8 focused tests and all 33 project tests passed; Ruff lint and format checks passed. The blank-template CLI run produced an explicit no-human-labels report; no empirical calibration score was reported.
 - **Pending:** two independent human reviews and adjudication. No human labels or measured agreement results have been fabricated; intent/language subgroup coverage can only be described after review.
 
-### 7. Evaluate the 200 supplied conversations and verify root causes
+### 7. Evaluate the 200 supplied conversations and verify root causes — preliminary deterministic evaluation complete; validation pending
 
 **Work**
 
@@ -135,6 +135,14 @@ Build a reproducible, maintainable evaluation system for the ShopEase support ch
 - Every ranked finding has reproducible counts, evidence references, and a clear explanation of how it was verified.
 - Rates are compared only across comparable cohorts, including bot versions where relevant.
 - Findings do not overstate causality beyond what conversation logs support.
+
+**Preliminary work completed**
+
+- Implemented nine deterministic tool/policy evaluators at version 0.1, retaining `trace_integrity` v1.0. Language/tone remains opt-in via a model judge and was not run.
+- Ran the ten offline evaluators across all 200 conversations (2,000 rows; zero evaluator errors) and preserved the final run under ignored `outputs/step7-policy-run-final/`.
+- Added [`reports/step7_policy_evaluation.md`](reports/step7_policy_evaluation.md) with raw outcome counts, evidence-linked recurring policy signals, denominators, cohort limits, evaluator scope limitations, and actionable candidate fixes. The report distinguishes candidates from human-validated root causes.
+- Added regression tests against the original dataset fingerprint, synthetic policy-boundary cases, and the complete evaluator matrix.
+- **Validation pending:** the rules are v0.1 and have not been compared with independent human labels; the language/tone judge was not run. Collect and adjudicate Step 6 labels, improve rules on calibration only, freeze versions, and evaluate holdout before making final root-cause or bot-version quality claims.
 
 ### 8. Compare free Groq and OpenRouter models and select a production candidate
 
@@ -209,7 +217,8 @@ AI chat exports should be stored in a clearly named submission location once exp
 - Step 2 (input audit, schema documentation, and reproducible split manifest) is complete.
 - Step 3 (ten policy-mapped evaluator specifications, shared result contract, and catalog contract tests) is complete.
 - Step 4 (strict JSONL loading, immutable normalization, tool trace linking, evaluator protocol/runner, denominator-aware aggregation, trace-integrity diagnostic, and CLI/output writing) is complete.
-- Step 6's annotation/calibration workflow is implemented, but human labels and measured calibration remain pending. Steps 7–10 remain planned. Focused tests are run after each completed feature, with the full suite run again during final verification.
+- Step 6's annotation/calibration workflow is implemented, but human labels and measured calibration remain pending. Step 7 has a preliminary v0.1 deterministic evaluation and candidate findings; independent validation, model-based language/tone evaluation, and final root-cause rates remain outstanding. Steps 8–10 remain planned. Focused tests are run after each completed feature, with the full suite run again during final verification.
 - After each completed step, the focused tests and reviewed changes are to be committed and pushed to `origin` under the user's standing instruction.
 - The deterministic CLI and tests need no Groq or OpenRouter API keys. Step 5's optional model judge is implemented; keys are configured locally, but a provider/model must be selected and `--model-judge` explicitly enabled before any model request. Do not send keys in chat.
 - Step 4 verification: 18 tests passed; Ruff lint and format checks passed. The CLI processed all 200 supplied conversations and emitted 200 trace diagnostic results (185 `PASS`, 12 `NOT_APPLICABLE`, 3 `INSUFFICIENT_EVIDENCE`). These are trace-integrity outcomes only, not policy evaluator scores.
+- Step 7 verification: 46 tests passed; Ruff lint and format checks passed; `git diff --check` passed. The CLI processed all 200 supplied conversations with ten evaluators (2,000 rows) and zero evaluator errors. Policy findings remain provisional pending independent human calibration.

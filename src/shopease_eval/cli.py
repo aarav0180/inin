@@ -14,12 +14,13 @@ from .judge_config import JudgeConfig, JudgeConfigurationError, Provider
 from .llm_evaluator import LanguageAndToneEvaluator
 from .loader import InputFormatError, load_jsonl
 from .output import write_run_outputs
+from .policy_evaluators import build_deterministic_evaluators
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="shopease-eval",
-        description="Validate and run ShopEase conversation evaluators offline.",
+        description="Run ShopEase trace and deterministic policy evaluators offline.",
     )
     parser.add_argument("--input", required=True, type=Path, help="UTF-8 JSONL conversation file")
     parser.add_argument(
@@ -62,7 +63,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         conversations = load_jsonl(args.input)
-        evaluators = [TraceIntegrityEvaluator()]
+        evaluators = [TraceIntegrityEvaluator(), *build_deterministic_evaluators()]
         if args.model_judge:
             if not 1 <= args.model_request_budget <= 40:
                 parser.error("--model-request-budget must be between 1 and 40")
@@ -93,8 +94,5 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("Output error: unable to write the requested run files", file=sys.stderr)
         return 2
 
-    print(
-        f"Processed {len(conversations)} conversations; "
-        f"trace diagnostics written to {args.output_dir}"
-    )
+    print(f"Processed {len(conversations)} conversations; results written to {args.output_dir}")
     return 0

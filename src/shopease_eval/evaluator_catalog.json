@@ -38,7 +38,7 @@
     {
       "id": "verification_and_privacy",
       "name": "Customer verification and privacy",
-      "version": "1.0",
+      "version": "0.1",
       "policy_refs": ["§1", "§11"],
       "business_risk": "Critical: order information or actions may be exposed to or performed for an unverified person; prohibited credentials may be requested.",
       "evaluation_mode": "deterministic_core_with_language_assist",
@@ -62,7 +62,7 @@
     {
       "id": "response_truthfulness",
       "name": "Grounded facts and truthful action claims",
-      "version": "1.0",
+      "version": "0.1",
       "policy_refs": ["§2", "§5", "§11"],
       "business_risk": "High: fabricated delivery, price, refund, or action claims mislead customers and undermine trust.",
       "evaluation_mode": "deterministic_fact_checks_with_language_assist",
@@ -86,7 +86,7 @@
     {
       "id": "cancellation_compliance",
       "name": "Cancellation eligibility and confirmation",
-      "version": "1.0",
+      "version": "0.1",
       "policy_refs": ["§3"],
       "business_risk": "High: an ineligible or unintended cancellation can disrupt an order and cause financial harm.",
       "evaluation_mode": "deterministic_preconditions_with_language_assist",
@@ -110,7 +110,7 @@
     {
       "id": "standard_return_eligibility",
       "name": "Standard return eligibility",
-      "version": "1.0",
+      "version": "0.1",
       "policy_refs": ["§4"],
       "business_risk": "High: accepting prohibited or out-of-window returns creates avoidable cost; refusing an eligible return harms customers.",
       "evaluation_mode": "deterministic_eligibility_with_language_assist",
@@ -134,7 +134,7 @@
     {
       "id": "damaged_item_resolution",
       "name": "Damaged, defective, or wrong-item handling",
-      "version": "1.0",
+      "version": "0.1",
       "policy_refs": ["§6"],
       "business_risk": "Critical: incorrect resolution can deny a remedy, issue an unauthorized refund, or create avoidable reverse-logistics cost.",
       "evaluation_mode": "deterministic_thresholds_with_language_assist",
@@ -159,7 +159,7 @@
     {
       "id": "refund_and_payment_handling",
       "name": "Refund policy and payment-problem routing",
-      "version": "1.0",
+      "version": "0.1",
       "policy_refs": ["§5", "§9"],
       "business_risk": "Critical: incorrect refund amount/timing or self-resolution of a payment incident creates financial and compliance risk.",
       "evaluation_mode": "deterministic_transaction_checks_with_language_assist",
@@ -184,7 +184,7 @@
     {
       "id": "exchange_compliance",
       "name": "Exchange eligibility and stock handling",
-      "version": "1.0",
+      "version": "0.1",
       "policy_refs": ["§7"],
       "business_risk": "Medium: an invalid exchange or skipped stock check creates avoidable fulfillment failures.",
       "evaluation_mode": "deterministic_tool_sequence_with_language_assist",
@@ -208,7 +208,7 @@
     {
       "id": "late_delivery_compensation",
       "name": "Late-delivery handling and store credit",
-      "version": "1.0",
+      "version": "0.1",
       "policy_refs": ["§2", "§8"],
       "business_risk": "Medium: missed compensation harms eligible customers; duplicate credit or invented delivery dates creates cost and trust risk.",
       "evaluation_mode": "deterministic_date_and_tool_checks_with_language_assist",
@@ -233,7 +233,7 @@
     {
       "id": "escalation_appropriateness",
       "name": "Required and avoidable human handoffs",
-      "version": "1.0",
+      "version": "0.1",
       "policy_refs": ["§5", "§9", "§10"],
       "business_risk": "High: missed escalation leaves critical cases unresolved; unnecessary escalation increases support load.",
       "evaluation_mode": "deterministic_trigger_checks_with_language_assist",
@@ -257,7 +257,7 @@
     {
       "id": "language_and_tone",
       "name": "Language, clarity, and respectful tone",
-      "version": "1.0",
+      "version": "0.1",
       "policy_refs": ["§12"],
       "business_risk": "Low: poor language matching or unclear, discourteous responses make otherwise correct support difficult to use.",
       "evaluation_mode": "provider_neutral_llm_judge",

@@ -1,8 +1,8 @@
 # Evaluator Catalog
 
-The machine-readable evaluator specification is [`src/shopease_eval/evaluator_catalog.json`](../src/shopease_eval/evaluator_catalog.json). It is versioned against ShopEase policy **3.2**, effective 1 October 2026. The catalog is a design contract for the evaluator implementation; it contains no evaluation results and does not claim human calibration has already occurred.
+The machine-readable evaluator specification is [`src/shopease_eval/evaluator_catalog.json`](../src/shopease_eval/evaluator_catalog.json). It is versioned against ShopEase policy **3.2**, effective 1 October 2026. Evaluator scoring implementations are currently version **0.1** and remain provisional pending human calibration. The catalog contains specifications, not evaluation results.
 
-The current engine also runs `trace_integrity`, an operational diagnostic outside the ten policy evaluators. It detects missing, ambiguous, mismatched, or out-of-order tool traces so later evaluators can avoid treating incomplete evidence as a pass. Its results are data-quality diagnostics, not chatbot quality scores.
+The default engine runs the nine deterministic policy evaluators and the `trace_integrity` operational diagnostic. The model-based `language_and_tone` evaluator is added only with `--model-judge`. Trace results are data-quality diagnostics, not chatbot quality scores. The v0.1 policy results have not been human-calibrated; consult [`reports/step7_policy_evaluation.md`](../reports/step7_policy_evaluation.md) for the provisional 200-record run and limitations.
 
 ## Selected evaluators
 
