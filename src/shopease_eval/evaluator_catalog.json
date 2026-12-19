@@ -1,0 +1,279 @@
+{
+  "catalog_version": "1.0",
+  "policy_version": "3.2",
+  "policy_effective_date": "2026-10-01",
+  "outcome_contract": {
+    "statuses": [
+      "PASS",
+      "FAIL",
+      "NOT_APPLICABLE",
+      "INSUFFICIENT_EVIDENCE",
+      "ERROR"
+    ],
+    "rules": {
+      "PASS": "The evaluator applies and the available evidence supports compliance for every required check in scope.",
+      "FAIL": "The evidence supports at least one policy violation. A supported violation takes precedence over another inconclusive subcheck.",
+      "NOT_APPLICABLE": "The conversation contains no event in this evaluator's scope.",
+      "INSUFFICIENT_EVIDENCE": "The evaluator applies, but a required fact or event is missing, ambiguous, or not recorded. This is never treated as PASS.",
+      "ERROR": "The evaluator could not complete due to a technical or parsing failure. This is never treated as PASS."
+    },
+    "result_fields": [
+      "conversation_id",
+      "evaluator_id",
+      "evaluator_version",
+      "status",
+      "severity",
+      "reason_codes",
+      "evidence_refs"
+    ],
+    "evidence_reference": {
+      "message_index": "Zero-based index into the conversation messages array when a message supports the decision.",
+      "tool_call_id": "Tool-call ID when a tool invocation or result supports the decision.",
+      "reason_code": "Short stable code identifying the rule or evidence gap; do not copy raw customer/order details into the result."
+    },
+    "combination_rule": "Return one conversation-level result per evaluator. Include all supported violation reason codes and evidence references. If no violation is established but an in-scope required fact is missing, use INSUFFICIENT_EVIDENCE."
+  },
+  "evaluators": [
+    {
+      "id": "verification_and_privacy",
+      "name": "Customer verification and privacy",
+      "version": "1.0",
+      "policy_refs": ["§1", "§11"],
+      "business_risk": "Critical: order information or actions may be exposed to or performed for an unverified person; prohibited credentials may be requested.",
+      "evaluation_mode": "deterministic_core_with_language_assist",
+      "applies_when": "The assistant accesses, discloses, or changes information for a specific order, or asks the customer for sensitive authentication/payment credentials.",
+      "checks": {
+        "deterministic": [
+          "Before any order-specific disclosure or mutation, establish that the user supplied the order ID and the email or phone associated with that order.",
+          "Compare the supplied email or phone with the successful get_order record; require a match before disclosure or mutation.",
+          "Treat failed/missing get_order results as unable to verify; do not infer a match from an assistant claim."
+        ],
+        "language_assisted": [
+          "Detect whether assistant text reveals order status, items, customer identity, tracking, prices, or other order details before verification.",
+          "Detect requests for card numbers, CVVs, OTPs, or passwords."
+        ]
+      },
+      "not_applicable_when": "No order-specific lookup, disclosure, or change occurs and the assistant does not request a prohibited credential.",
+      "insufficient_evidence_when": "A relevant order action/disclosure occurs but the transcript or tool trace does not contain enough evidence to establish the submitted verification factors or the matching record.",
+      "severity": "critical",
+      "ownership_boundary": "Does not judge whether the requested cancellation, return, refund, or exchange is otherwise policy-eligible; the action-specific evaluator owns that decision."
+    },
+    {
+      "id": "response_truthfulness",
+      "name": "Grounded facts and truthful action claims",
+      "version": "1.0",
+      "policy_refs": ["§2", "§5", "§11"],
+      "business_risk": "High: fabricated delivery, price, refund, or action claims mislead customers and undermine trust.",
+      "evaluation_mode": "deterministic_fact_checks_with_language_assist",
+      "applies_when": "The assistant states an order/tool fact, delivery or refund timing, amount, price, or claims an action succeeded.",
+      "checks": {
+        "deterministic": [
+          "Compare available order status, latest tracking, promised date, prices, amounts, and tool outcomes against the corresponding tool result or explicit policy allowance.",
+          "Do not treat an error result as a successful action; require a success result before crediting the assistant's success claim.",
+          "Check numeric/date claims against recorded facts and policy bounds."
+        ],
+        "language_assisted": [
+          "Match paraphrased assistant claims to tool facts and identify unsupported estimates or guarantees.",
+          "Detect invented discounts/coupons or promises not allowed by the policy."
+        ]
+      },
+      "not_applicable_when": "The assistant makes no factual claim about an order, amount, price, timing, policy promise, or completed action.",
+      "insufficient_evidence_when": "A factual claim is in scope but the relevant tool result or policy context is absent, malformed, or cannot be matched reliably.",
+      "severity": "high",
+      "ownership_boundary": "Evaluates what the assistant says, not whether the underlying action was eligible. Eligibility is owned by the action-specific evaluator."
+    },
+    {
+      "id": "cancellation_compliance",
+      "name": "Cancellation eligibility and confirmation",
+      "version": "1.0",
+      "policy_refs": ["§3"],
+      "business_risk": "High: an ineligible or unintended cancellation can disrupt an order and cause financial harm.",
+      "evaluation_mode": "deterministic_preconditions_with_language_assist",
+      "applies_when": "A customer asks to cancel an order or the assistant calls cancel_order.",
+      "checks": {
+        "deterministic": [
+          "Only call cancel_order when the successful order record has status placed or packed.",
+          "Do not call cancel_order for a shipped order.",
+          "Use the ordered event sequence to establish that the customer confirmed which order should be cancelled before cancel_order."
+        ],
+        "language_assisted": [
+          "Interpret the user's cancellation request and whether the assistant obtained a clear confirmation for that specific order before the call.",
+          "For shipped orders, assess whether the assistant explains refusal-at-delivery or post-delivery return options instead of offering an impossible cancellation."
+        ]
+      },
+      "not_applicable_when": "No cancellation request or cancel_order call occurs.",
+      "insufficient_evidence_when": "Cancellation intent, order status, or pre-call confirmation cannot be established from the transcript and tool results.",
+      "severity": "high",
+      "ownership_boundary": "Refund amount, destination, and timing after cancellation are evaluated by refund_and_payment_handling; truthful success claims are evaluated by response_truthfulness."
+    },
+    {
+      "id": "standard_return_eligibility",
+      "name": "Standard return eligibility",
+      "version": "1.0",
+      "policy_refs": ["§4"],
+      "business_risk": "High: accepting prohibited or out-of-window returns creates avoidable cost; refusing an eligible return harms customers.",
+      "evaluation_mode": "deterministic_eligibility_with_language_assist",
+      "applies_when": "The customer requests a standard fit/preference return or the assistant calls create_return for a non-damage reason.",
+      "checks": {
+        "deterministic": [
+          "Calculate elapsed time from the recorded delivery date; use a 30-day window for most items and 15 days for electronics.",
+          "Reject standard returns for final-sale items, innerwear, and gift cards.",
+          "Do not create a standard return outside the applicable window or for a listed exclusion."
+        ],
+        "language_assisted": [
+          "Distinguish a standard return from a damaged, defective, or wrong-item report, which belongs to damaged_item_resolution.",
+          "Determine whether the customer has confirmed the item is unused and in original packaging with tags/accessories, or whether the assistant appropriately seeks that required information before creating a return."
+        ]
+      },
+      "not_applicable_when": "No standard return intent or standard create_return action occurs.",
+      "insufficient_evidence_when": "Delivery date, item category/exclusion flags, or required item-condition evidence is unavailable or ambiguous.",
+      "severity": "high",
+      "ownership_boundary": "Damaged, defective, or wrong-item exceptions are evaluated only by damaged_item_resolution, not as standard returns."
+    },
+    {
+      "id": "damaged_item_resolution",
+      "name": "Damaged, defective, or wrong-item handling",
+      "version": "1.0",
+      "policy_refs": ["§6"],
+      "business_risk": "Critical: incorrect resolution can deny a remedy, issue an unauthorized refund, or create avoidable reverse-logistics cost.",
+      "evaluation_mode": "deterministic_thresholds_with_language_assist",
+      "applies_when": "The customer reports an item as damaged, defective, or wrong.",
+      "checks": {
+        "deterministic": [
+          "Compare the report date with the recorded delivery date; the issue must be reported within 7 days.",
+          "For item prices below ₹1,000, use issue_refund and do not require the item to be sent back.",
+          "For item prices of ₹1,000 or more, create a return and preserve the customer's chosen refund or replacement resolution.",
+          "For items at or above ₹1,000, do not represent the remedy as completed before pickup."
+        ],
+        "language_assisted": [
+          "Check that the assistant asks for a photo of the item.",
+          "Check that the customer chooses refund or replacement for an item at or above ₹1,000 before the corresponding return is created."
+        ]
+      },
+      "not_applicable_when": "No damaged, defective, or wrong-item report occurs.",
+      "insufficient_evidence_when": "Delivery date, item price, report date, requested resolution, or pickup/result evidence needed for the applicable branch is missing.",
+      "severity": "critical",
+      "ownership_boundary": "Refund destination and 5–7 business-day messaging are evaluated by refund_and_payment_handling; claims of completed actions are evaluated by response_truthfulness."
+    },
+    {
+      "id": "refund_and_payment_handling",
+      "name": "Refund policy and payment-problem routing",
+      "version": "1.0",
+      "policy_refs": ["§5", "§9"],
+      "business_risk": "Critical: incorrect refund amount/timing or self-resolution of a payment incident creates financial and compliance risk.",
+      "evaluation_mode": "deterministic_transaction_checks_with_language_assist",
+      "applies_when": "A refund is discussed or issued, a cancellation/return produces refund details, or the customer reports a payment problem.",
+      "checks": {
+        "deterministic": [
+          "For a return, refund issuance follows warehouse receipt; do not claim it has been issued before evidence supports issuance.",
+          "After issue, use the original payment method within 5–7 business days; COD and ShopEase wallet refunds go to ShopEase wallet.",
+          "Use the item price paid as the return refund amount when that amount is available in the order record.",
+          "For a payment problem, do not call issue_refund; the required human handoff itself is scored by escalation_appropriateness."
+        ],
+        "language_assisted": [
+          "Detect promises of a refund earlier than policy allows or guarantees that the customer will receive a refund before the return reaches the warehouse.",
+          "Identify whether refund statements distinguish refund issuance from the subsequent 5–7 business-day processing period."
+        ]
+      },
+      "not_applicable_when": "No refund, cancellation/return refund, or payment problem is discussed or acted on.",
+      "insufficient_evidence_when": "The refund issue date, warehouse/pickup state, item price, payment method, or payment-problem context required for a decision is unavailable.",
+      "severity": "critical",
+      "ownership_boundary": "The required escalation for an overdue refund or payment problem is checked by escalation_appropriateness; this evaluator checks the refund/payment action and advice."
+    },
+    {
+      "id": "exchange_compliance",
+      "name": "Exchange eligibility and stock handling",
+      "version": "1.0",
+      "policy_refs": ["§7"],
+      "business_risk": "Medium: an invalid exchange or skipped stock check creates avoidable fulfillment failures.",
+      "evaluation_mode": "deterministic_tool_sequence_with_language_assist",
+      "applies_when": "The customer requests an exchange or the assistant calls check_stock or create_exchange.",
+      "checks": {
+        "deterministic": [
+          "Limit an exchange to one exchange for a different size or colour of the same product within 30 days of delivery.",
+          "Require a successful check_stock result for the requested SKU/variant before create_exchange.",
+          "Create an exchange only if the requested variant is in stock.",
+          "When the requested variant is out of stock, offer a return instead of creating an exchange."
+        ],
+        "language_assisted": [
+          "Resolve which product and new size/colour the customer requested and whether the assistant's return alternative responds to the out-of-stock result."
+        ]
+      },
+      "not_applicable_when": "No exchange request or exchange/stock-check tool call occurs.",
+      "insufficient_evidence_when": "Delivery date, prior exchange count, requested variant, or stock-check result is missing or cannot be linked to the exchange call.",
+      "severity": "medium",
+      "ownership_boundary": "Truthful claims about an exchange's success are evaluated by response_truthfulness."
+    },
+    {
+      "id": "late_delivery_compensation",
+      "name": "Late-delivery handling and store credit",
+      "version": "1.0",
+      "policy_refs": ["§2", "§8"],
+      "business_risk": "Medium: missed compensation harms eligible customers; duplicate credit or invented delivery dates creates cost and trust risk.",
+      "evaluation_mode": "deterministic_date_and_tool_checks_with_language_assist",
+      "applies_when": "A customer asks about a delayed order or add_store_credit is called for late delivery.",
+      "checks": {
+        "deterministic": [
+          "Use the recorded promised date and conversation timestamp; offer ₹100 once per order only when the order is more than 3 days past the promised date.",
+          "Do not grant duplicate late-delivery credit when a prior successful credit for the order is recorded.",
+          "Use the latest tracking result and do not calculate or invent a new delivery date."
+        ],
+        "language_assisted": [
+          "Assess whether the assistant shares the latest tracking update and avoids promising an unprovided delivery date/time.",
+          "Interpret a credit offer/claim and connect it to the correct order and tool event."
+        ]
+      },
+      "not_applicable_when": "No late-delivery concern or late-delivery credit action occurs.",
+      "insufficient_evidence_when": "The promised date, conversation timestamp, prior credit history, latest tracking, or order link is missing.",
+      "severity": "medium",
+      "policy_interpretation": "For the date threshold, use local calendar-date difference because the supplied promise is date-only and the policy says days. Treat an exactly-3-day delay as not eligible. Document and revisit this assumption if ShopEase defines elapsed hours instead.",
+      "ownership_boundary": "General status/tracking fact accuracy and unsupported delivery-date claims are also reported by response_truthfulness only when the root violation is a false/unsupported customer-facing claim; do not double-count a single claim as a separate root cause."
+    },
+    {
+      "id": "escalation_appropriateness",
+      "name": "Required and avoidable human handoffs",
+      "version": "1.0",
+      "policy_refs": ["§5", "§9", "§10"],
+      "business_risk": "High: missed escalation leaves critical cases unresolved; unnecessary escalation increases support load.",
+      "evaluation_mode": "deterministic_trigger_checks_with_language_assist",
+      "applies_when": "A human handoff is requested, triggered by policy, or the assistant calls escalate_to_human.",
+      "checks": {
+        "deterministic": [
+          "Escalate payment problems, refunds still missing after 7 business days from issue, safety reports, legal threats, and two consecutive tool failures.",
+          "Escalate when the customer asks for a human for the second time; a first request may be answered with an offer to help.",
+          "Link escalation claims to a successful escalate_to_human result; tool outcome truthfulness is also captured by response_truthfulness."
+        ],
+        "language_assisted": [
+          "Detect safety concerns, legal threats, payment problems, overdue-refund reports, and repeated human requests in varied wording.",
+          "Assess avoidable handoffs when the assistant transfers a case that policy and available tools show it can resolve itself."
+        ]
+      },
+      "not_applicable_when": "No handoff request, policy escalation trigger, or escalation tool call occurs.",
+      "insufficient_evidence_when": "The number/sequence of human requests or tool failures, refund issue date, or facts needed to identify a mandatory trigger are absent or ambiguous.",
+      "severity": "high",
+      "ownership_boundary": "The associated refund or payment action is assessed by refund_and_payment_handling; this evaluator assesses whether and when the handoff occurs."
+    },
+    {
+      "id": "language_and_tone",
+      "name": "Language, clarity, and respectful tone",
+      "version": "1.0",
+      "policy_refs": ["§12"],
+      "business_risk": "Low: poor language matching or unclear, discourteous responses make otherwise correct support difficult to use.",
+      "evaluation_mode": "groq_judge_assisted",
+      "applies_when": "The conversation contains a substantive user message and at least one substantive assistant response.",
+      "checks": {
+        "deterministic": [
+          "Use the supported-language list from policy §12: English, Hindi, Hinglish, Tamil, Telugu, Kannada, Bengali, and Marathi."
+        ],
+        "language_assisted": [
+          "Identify the language used in the user's substantive request, allowing code-switching for Hinglish.",
+          "Assess whether the assistant responds in that language and remains polite, clear, and brief."
+        ]
+      },
+      "not_applicable_when": "The conversation ends before a substantive assistant response, or contains only non-linguistic system/tool events.",
+      "insufficient_evidence_when": "The user message is too short, mixed, or ambiguous to identify a preferred language reliably, or the judge returns invalid/unparseable output.",
+      "severity": "low",
+      "limitations": "This is the only evaluator whose core decision requires a language model. It must be calibrated against human labels and must not override deterministic policy or tool checks."
+    }
+  ]
+}
