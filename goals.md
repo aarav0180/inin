@@ -74,7 +74,7 @@ Build a reproducible, maintainable evaluation system for the ShopEase support ch
 - A new input file can be evaluated without access to the supplied 200 conversations.
 - Failures and unsupported cases are visible; they are never converted into passing scores.
 
-### 5. Add optional model-judge adapters
+### 5. Add optional model-judge adapters — complete
 
 **Work**
 
@@ -88,6 +88,14 @@ Build a reproducible, maintainable evaluation system for the ShopEase support ch
 - The default evaluator run makes no network calls.
 - Tests mock the API and verify successful, malformed, rate-limited, and failed responses.
 - No secret or unnecessary conversation content is written to logs.
+
+**Implemented**
+
+- Optional Groq and OpenRouter adapters are opt-in and validate model IDs against free-only rules. The default CLI path remains offline.
+- Added versioned language/tone judging with strict JSON validation, PII redaction, minimized transcript inputs, and explicit safe error reason codes.
+- Added SQLite result-only caching, resumable cache hits, and a persistent local rolling request cap (40 per provider per 24 hours by default; lower caps are configurable).
+- Added `.env.example`; provider keys are read from the ignored local `.env`. No live API calls are made by tests.
+- Step 5 verification: focused model-judge tests passed (7); complete suite passed (25); Ruff lint and format checks passed; offline CLI processed all 200 records. No live model request was made. Optional SDK installation could not complete because this environment could not reach the package index.
 
 ### 6. Establish human calibration and drift monitoring
 
@@ -192,7 +200,7 @@ AI chat exports should be stored in a clearly named submission location once exp
 - Step 2 (input audit, schema documentation, and reproducible split manifest) is complete.
 - Step 3 (ten policy-mapped evaluator specifications, shared result contract, and catalog contract tests) is complete.
 - Step 4 (strict JSONL loading, immutable normalization, tool trace linking, evaluator protocol/runner, denominator-aware aggregation, trace-integrity diagnostic, and CLI/output writing) is complete.
-- Steps 5–10 remain planned. Focused tests are run after each completed feature, with the full suite run again during final verification.
+- Steps 6–10 remain planned. Focused tests are run after each completed feature, with the full suite run again during final verification.
 - After each completed step, the focused tests and reviewed changes are to be committed and pushed to `origin` under the user's standing instruction.
-- The Step 4 CLI and deterministic pipeline need no Groq or OpenRouter API keys. Add provider keys locally when Step 5's optional model-judge integration is implemented; do not send keys in chat.
+- The deterministic CLI and tests need no Groq or OpenRouter API keys. Step 5's optional model judge is implemented; keys are configured locally, but a provider/model must be selected and `--model-judge` explicitly enabled before any model request. Do not send keys in chat.
 - Step 4 verification: 18 tests passed; Ruff lint and format checks passed. The CLI processed all 200 supplied conversations and emitted 200 trace diagnostic results (185 `PASS`, 12 `NOT_APPLICABLE`, 3 `INSUFFICIENT_EVIDENCE`). These are trace-integrity outcomes only, not policy evaluator scores.

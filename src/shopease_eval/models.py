@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
 from typing import Any, Protocol
@@ -109,6 +109,7 @@ class EvaluationResult:
     severity: str | None = None
     reason_codes: tuple[str, ...] = ()
     evidence_refs: tuple[EvidenceRef, ...] = ()
+    model_metadata: Mapping[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -119,6 +120,7 @@ class EvaluationResult:
             "severity": self.severity,
             "reason_codes": list(self.reason_codes),
             "evidence_refs": [reference.to_dict() for reference in self.evidence_refs],
+            "model_metadata": dict(self.model_metadata),
         }
 
 

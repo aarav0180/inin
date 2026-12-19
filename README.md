@@ -4,7 +4,7 @@ This project evaluates ShopEase support chatbot conversations against the policy
 
 ## Current status
 
-Steps 1–4 are complete. The offline pipeline, evaluator interface, aggregation, and command-line runner are available. The ten policy evaluators are specified, but their business-policy scoring logic and hosted model adapters are planned for later steps.
+Steps 1–4 are complete. Step 5 adds optional, free-model-only Groq/OpenRouter judging for language and tone. The ten policy evaluators are specified, but their deterministic business-policy scoring logic remains planned for later steps.
 
 The current CLI runs the operational `trace_integrity` diagnostic only. On the supplied data it produced 185 complete traces, 12 conversations with no tool events (not applicable), and 3 incomplete tool traces. These are trace-quality outcomes, not chatbot policy-compliance or customer-quality scores.
 
@@ -42,7 +42,7 @@ Install the project and local development tools:
 python -m pip install -e ".[dev]"
 ```
 
-Install the optional provider SDKs only when you are ready for model-based evaluation:
+Install optional provider SDKs when preparing for model-based evaluation:
 
 ```powershell
 python -m pip install -e ".[llm]"
@@ -65,11 +65,17 @@ The runner will not modify the input file. The output directory will be created 
 - `results.jsonl` — per-conversation, per-evaluator outcomes with evaluator version, status, concise evidence, and explicit errors where applicable.
 - `summary.json` — aggregate counts and rates with denominators and exclusions.
 
-The current CLI runs a trace-integrity diagnostic. Later steps will register the ten policy evaluators with the same runner. Generated run output is ignored by Git under `/outputs/`.
+By default the CLI runs offline with a trace-integrity diagnostic. Add `--model-judge` to enable the optional language/tone evaluator; this makes provider requests and requires the appropriate local API key. Results include provider/model metadata. Generated run output is ignored by Git under `/outputs/`.
 
 ## Model providers and credentials
 
-Step 4 (the offline evaluator pipeline) does not need either API key. Add `GROQ_API_KEY` and/or `OPENROUTER_API_KEY` locally when we begin Step 5 and implement optional model judgments; no key is needed to develop or run deterministic checks. Never send keys in chat or commit them. Use free model IDs only, and verify current model availability and quotas in each provider's console. OpenRouter's `openrouter/free` router changes its selected model, so use pinned `:free` model IDs for reproducible comparisons. See [`tools.md`](tools.md) for current provider constraints. The deterministic pipeline and tests work offline.
+Copy [`.env.example`](.env.example) to `.env` and add provider keys there; this local `.env` is ignored by Git. The keys are now configured in this workspace. To make a model call, also choose a provider and free model ID, then opt in, for example:
+
+```powershell
+shopease-eval --input .\conversations.jsonl --output-dir .\outputs\language-tone --model-judge --provider groq --model-id openai/gpt-oss-20b
+```
+
+For OpenRouter, use a currently available `:free` model ID. The local rolling request cap defaults to 40 attempts per provider and can be lowered with `--model-request-budget`. Cache hits do not spend requests. Check account quotas and model availability before a run. No paid fallback is configured. Never send keys in chat or commit them. Deterministic runs and tests remain offline.
 
 ## Tests and code checks
 
@@ -81,7 +87,7 @@ ruff check .
 ruff format --check .
 ```
 
-The focused suite currently has 18 passing tests. Ruff lint and format checks also pass for the current implementation.
+Tests mock provider calls; no live model request is needed to run them.
 
 ## Privacy and evidence
 

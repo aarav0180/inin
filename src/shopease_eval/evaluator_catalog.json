@@ -24,7 +24,8 @@
       "status",
       "severity",
       "reason_codes",
-      "evidence_refs"
+      "evidence_refs",
+      "model_metadata"
     ],
     "evidence_reference": {
       "message_index": "Zero-based index into the conversation messages array when a message supports the decision.",
